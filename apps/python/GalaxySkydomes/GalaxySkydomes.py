@@ -107,6 +107,33 @@ def apply_skydome(sky_id):
     state["active_label"] = entry.get("name", sky_id)
     return True
 
+def list_skydomes(query=None, favorites_only=False):
+    out = []
+    favs = set(state["settings"].get("favorites", []))
+    for s in state["library"].get("skydomes", []):
+        if favorites_only and s.get("id") not in favs:
+            continue
+        if query:
+            q = query.lower()
+            hay = (s.get("name","") + " " + s.get("description","") + " " + " ".join(s.get("tags",[]))).lower()
+            if q not in hay:
+                continue
+        out.append(s)
+    return out
+
+def toggle_favorite(sky_id):
+    favs = state["settings"].setdefault("favorites", [])
+    if sky_id in favs:
+        favs.remove(sky_id)
+    else:
+        favs.append(sky_id)
+    save_json(CONFIG_FILE, state["settings"])
+    return sky_id in favs
+
+def set_setting(key, value):
+    state["settings"][key] = value
+    save_json(CONFIG_FILE, state["settings"])
+
 # AC app callbacks
 def acMain(ac_version):
     init_config()
