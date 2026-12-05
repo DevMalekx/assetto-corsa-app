@@ -135,39 +135,77 @@ def set_setting(key, value):
     save_json(CONFIG_FILE, state["settings"])
 
 # AC app callbacks
+LOG_FILE = os.path.join(APP_DIR, "galaxy_skydomes.log")
+
+def _log(msg):
+    try:
+        with open(LOG_FILE, "a") as f:
+            f.write(str(msg) + "\n")
+    except Exception:
+        pass
+    try:
+        ac.log("GalaxySkydomes: " + str(msg))
+    except Exception:
+        pass
+
 def acMain(ac_version):
-    init_config()
-    # Auto load
-    if state["settings"].get("auto_load") and state["settings"].get("active_sky"):
-        apply_skydome(state["settings"]["active_sky"])
-    # Register app window
-    app_window = ac.newApp(APP_NAME)
-    ac.setTitle(app_window, APP_NAME)
-    # Minimal UI: label + buttons for first 3 skydomes (Stage1 core). Stage2 UI is separate module.
-    y = 30
-    ac.addLabel(app_window, "Active: " + (state["active_label"] or "Default"))
-    for s in state["library"].get("skydomes", [])[:8]:
-        btn = ac.addButton(app_window, s.get("name", s.get("id")))
-        ac.setPosition(btn, 10, y)
-        ac.setSize(btn, 200, 24)
-        # closure
-        def make_cb(sid):
-            def cb(x):
-                ok = apply_skydome(sid)
-                ac.log("GalaxySkydomes apply " + sid + " -> " + str(ok))
-            return cb
-        ac.addOnClickedListener(btn, make_cb(s.get("id")))
-        y += 28
-    rb = ac.addButton(app_window, "Restore Default")
-    ac.setPosition(rb, 10, y + 6)
-    ac.setSize(rb, 200, 24)
-    def restore_cb(x):
-        restore_default()
-    ac.addOnClickedListener(rb, restore_cb)
-    return APP_NAME
+    try:
+        _log("acMain start, ac_version=" + str(ac_version))
+        init_config()
+        if state["settings"].get("auto_load") and state["settings"].get("active_sky"):
+            try:
+                apply_skydome(state["settings"]["active_sky"])
+            except Exception as e:
+                _log("auto apply failed: " + repr(e))
+        app_window = ac.newApp(APP_NAME)
+        ac.setTitle(app_window, APP_NAME)
+        y = 30
+        ac.addLabel(app_window, "Active: " + (state["active_label"] or "Default"))
+        for s in state["library"].get("skydomes", [])[:8]:
+            try:
+                btn = ac.addButton(app_window, s.get("name", s.get("id")))
+                ac.setPosition(btn, 10, y)
+                ac.setSize(btn, 200, 24)
+                def make_cb(sid):
+                    def cb(x):
+                        try:
+                            ok = apply_skydome(sid)
+                            _log("apply " + sid + " -> " + str(ok))
+                        except Exception as e:
+                            _log("apply exception: " + repr(e))
+                    return cb
+                ac.addOnClickedListener(btn, make_cb(s.get("id")))
+                y += 28
+            except Exception as e:
+                _log("button init failed: " + repr(e))
+        try:
+            rb = ac.addButton(app_window, "Restore Default")
+            ac.setPosition(rb, 10, y + 6)
+            ac.setSize(rb, 200, 24)
+            def restore_cb(x):
+                try:
+                    restore_default()
+                    _log("restored default")
+                except Exception as e:
+                    _log("restore exception: " + repr(e))
+            ac.addOnClickedListener(rb, restore_cb)
+        except Exception as e:
+            _log("restore button init failed: " + repr(e))
+        _log("acMain ok")
+        return APP_NAME
+    except Exception as e:
+        _log("acMain CRASH: " + repr(e))
+        try:
+            return APP_NAME
+        except Exception:
+            return "Galaxy Skydomes"
 
 def acUpdate(deltaT):
     pass
 
 def acShutdown():
-    save_json(CONFIG_FILE, state["settings"])
+    try:
+        if state.get("settings") is not None:
+            save_json(CONFIG_FILE, state["settings"])
+    except Exception as e:
+        _log("shutdown save failed: " + repr(e))
