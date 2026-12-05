@@ -1,0 +1,14 @@
+{
+  "skydomes": [
+    {"id":"milky_way","name":"Milky Way Galaxy","description":"Classic Milky Way band across the sky","path":"skydomes/milky_way","tags":["milkyway","stars"]},
+    {"id":"purple_nebula","name":"Purple Nebula","description":"Deep purple nebula clouds","path":"skydomes/purple_nebula","tags":["nebula","purple"]},
+    {"id":"blue_cosmic","name":"Blue Cosmic Sky","description":"Blue cosmic star field","path":"skydomes/blue_cosmic","tags":["blue","stars"]},
+    {"id":"deep_space","name":"Deep Space","description":"Vast dark deep space","path":"skydomes/deep_space","tags":["dark","space"]},
+    {"id":"saturn_planetary","name":"Saturn and Planetary","description":"Saturn and planets vista","path":"skydomes/saturn_planetary","tags":["planets","saturn"]},
+    {"id":"colorful_nebula","name":"Colorful Nebula Clouds","description":"Vibrant multicolor nebula","path":"skydomes/colorful_nebula","tags":["nebula","colorful"]},
+    {"id":"realistic_stars","name":"Realistic Star Fields","description":"Photorealistic star field","path":"skydomes/realistic_stars","tags":["stars","realistic"]},
+    {"id":"fantasy_space","name":"Fantasy Space","description":"Fantasy cosmic environment","path":"skydomes/fantasy_space","tags":["fantasy"]},
+    {"id":"black_hole","name":"Black Hole and Cosmic Dust","description":"Black hole with dust","path":"skydomes/black_hole","tags":["blackhole"]},
+    {"id":"aurora_galaxy","name":"Aurora Galaxy","description":"Aurora-lit galaxy sky","path":"skydomes/aurora_galaxy","tags":["aurora"]}
+  ]
+}
